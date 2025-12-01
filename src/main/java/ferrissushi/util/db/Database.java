@@ -5,45 +5,28 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 
 public class Database {
-  private final String URL;
-  private final String USER;
-  private final String PASSWORD;
-  private final String DATABASE;
-  private final String PORT;
+  private String URL = System.getenv("DATABASE_URL");
+  private String USER = System.getenv("USER");
+  private String PASSWORD = System.getenv("PASSWORD");
+  private String DATABASE = System.getenv("DATABASE");
+  private String PORT = System.getenv("PORT");
 
-  public Database(String user, String password, String database, String port) {
-    if (database == null
-        || database.isEmpty()
-        || password == null
-        || password.isEmpty()
-        || user == null
-        || user.isEmpty()) {
-      throw new IllegalArgumentException("Invalid database configuration.");
+  public Database() {
+    if (this.USER == null || this.PASSWORD == null) {
+      throw new IllegalArgumentException("USER and PASSWORD must be set.");
     }
-    this.PORT = (port == null) ? "5432" : port;
-    this.DATABASE = database;
-    this.USER = user;
-    this.PASSWORD = password;
-    this.URL = "jdbc:postgresql://localhost:" + this.PORT + "/" + this.DATABASE;
-  }
 
-  public Database(String url, String user, String password) {
-    if (url == null
-        || url.isEmpty()
-        || user == null
-        || user.isEmpty()
-        || password == null
-        || password.isEmpty()) {
-      throw new IllegalArgumentException("Invalid database configuration.");
-    }
-    if (url.startsWith("jdbc:postgresql://")) {
-      this.URL = url;
-      this.USER = user;
-      this.PASSWORD = password;
-      this.PORT = extractPort(url);
-      this.DATABASE = extractDatabase(url);
+    if (this.URL != null && this.URL.startsWith("jdbc:postgresql://")) {
+      this.PORT = extractPort(this.URL);
+      this.DATABASE = extractDatabase(this.URL);
+    } else if (this.URL == null || this.URL.isBlank()) {
+      if (this.DATABASE == null) {
+        throw new IllegalArgumentException("PORT and DATABASE must be set.");
+      }
+      this.PORT = (this.PORT == null || this.PORT.isBlank()) ? "5432" : this.PORT;
+      this.URL = "jdbc:postgresql://localhost:" + this.PORT + "/" + this.DATABASE;
     } else {
-      throw new IllegalArgumentException("Invalid postgresql url.");
+      throw new IllegalArgumentException("Invalid database configuration.");
     }
   }
 
