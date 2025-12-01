@@ -4,12 +4,15 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
+import io.github.cdimascio.dotenv.Dotenv;
+
 public class Database {
-  private String URL = System.getenv("DATABASE_URL");
-  private String USER = System.getenv("USER");
-  private String PASSWORD = System.getenv("PASSWORD");
-  private String DATABASE = System.getenv("DATABASE");
-  private String PORT = System.getenv("PORT");
+  Dotenv dotenv = Dotenv.load();
+  private String URL = dotenv.get("DATABASE_URL");
+  private String USER = dotenv.get("USER");
+  private String PASSWORD = dotenv.get("PASSWORD");
+  private String DATABASE = dotenv.get("DATABASE");
+  private String PORT = dotenv.get("PORT");
 
   public Database() {
     if (this.USER == null || this.PASSWORD == null) {
